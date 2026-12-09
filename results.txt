@@ -1,0 +1,57 @@
+Dataset: 320 foods, class counts: {'Healthy': np.int64(120), 'Moderate': np.int64(100), 'Unhealthy': np.int64(100)}
+
+=== Experiment 1: 20 repeated 70/30 splits (test sets) ===
+Expert rules   accuracy 0.867 +/- 0.025 | macro-F1 0.869 +/- 0.025
+Induced rules  accuracy 0.912 +/- 0.028 | macro-F1 0.910 +/- 0.028
+Induced minus Expert accuracy: mean +0.045, induced better on 19/20 splits, expert better on 0/20
+
+Per-class F1 (mean over 20 splits):
+Expert rules   Healthy: 0.879 | Moderate: 0.798 | Unhealthy: 0.930
+Induced rules  Healthy: 0.940 | Moderate: 0.868 | Unhealthy: 0.923
+
+Per-class recall (mean over 20 splits):
+Expert rules   Healthy: 0.893 | Moderate: 0.833 | Unhealthy: 0.870
+Induced rules  Healthy: 0.936 | Moderate: 0.890 | Unhealthy: 0.905
+
+=== Experiment 2: detailed run, seed 0 (train 224, test 96) ===
+
+Expert rules: accuracy 0.823, macro-F1 0.824, rules 5
+Rules:
+  R1: IF reds >= 2 THEN Unhealthy
+  R2: IF calories > 300 AND reds >= 1 THEN Unhealthy
+  R3: IF reds = 0 AND greens >= 3 THEN Healthy
+  R4: IF reds = 0 AND fibre >= 3 AND calories < 200 THEN Healthy
+  R5: ELSE Moderate
+Confusion matrix (rows = actual, cols = predicted; order ['Healthy', 'Moderate', 'Unhealthy']):
+  Healthy    [32, 4, 0]
+  Moderate   [6, 24, 0]
+  Unhealthy  [0, 7, 23]
+
+Induced rules: accuracy 0.875, macro-F1 0.870, rules 9
+Rules:
+  R1: IF calories_kcal <= 138.72 AND sodium_mg <= 122.6 THEN Healthy
+  R2: IF calories_kcal > 291.12 AND sugar_g > 8.1 THEN Unhealthy
+  R3: IF saturated_fat_g > 2.1 AND sodium_mg <= 442.6 THEN Moderate
+  R4: IF saturated_fat_g <= 3.08 AND sodium_mg > 442.6 THEN Moderate
+  R5: IF fat_g <= 12.41 AND sugar_g > 8.1 THEN Moderate
+  R6: IF protein_g <= 12.37 AND sodium_mg > 550.48 THEN Unhealthy
+  R7: IF calories_kcal <= 180.35 AND fibre_g > 3.0 THEN Healthy
+  R8: IF protein_g > 6.1 AND carbohydrate_g > 7.09 THEN Moderate
+  R9: ELSE Healthy
+Confusion matrix (rows = actual, cols = predicted; order ['Healthy', 'Moderate', 'Unhealthy']):
+  Healthy    [35, 1, 0]
+  Moderate   [3, 26, 1]
+  Unhealthy  [1, 6, 23]
+
+=== Experiment 3: induced rules vs training-set size (test = fixed 30%) ===
+   10% of training data (22 foods): mean accuracy 0.736
+   25% of training data (56 foods): mean accuracy 0.846
+   50% of training data (112 foods): mean accuracy 0.876
+   75% of training data (168 foods): mean accuracy 0.908
+  100% of training data (224 foods): mean accuracy 0.912
+  (Expert rules need no training data; mean accuracy 0.867)
+
+=== Experiment 4: expert rules, threshold sensitivity (all 320 foods) ===
+  Original thresholds: accuracy 0.872
+  thresholds x0.8 (stricter): accuracy 0.878 (+0.006)
+  thresholds x1.2 (looser): accuracy 0.863 (-0.009)
